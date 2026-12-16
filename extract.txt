@@ -1,0 +1,15 @@
+Extraction method (reproducible; no credentials included)
+
+1. A Python agent (night_chart_agent.py) polls the exam's chart-status endpoint every 30 seconds.
+2. When a chart opens, it loads the chart page in headless Chromium (Playwright) and records every JSON network response.
+3. It extracts revenue per date code in several independent ways (exact values are drawn as small digit images,
+   so it reads each date's image - from the chart data and by clicking each date button - and matches the pixels
+   against a 5x7 digit font; this is preferred whenever it covers every date):
+   a. sweeps the mouse across the plot area (and hovers every SVG mark), parsing each tooltip "Dnn ... $amount";
+   b. reads aria-labels, <title> elements and data-* attributes of chart marks;
+   c. parses JSON chart data from network responses and inline scripts ({Dnn: value}, label/value arrays, row objects).
+4. It keeps the most complete result (ties prefer tooltips), rounds to whole dollars, and writes report.json.
+5. report.json, README.md and this file are committed together through the GitHub Git Data API, and the
+   commit permalink to report.json is submitted to the grader.
+
+Method used for this report: digit-images. Dates extracted: 12.
